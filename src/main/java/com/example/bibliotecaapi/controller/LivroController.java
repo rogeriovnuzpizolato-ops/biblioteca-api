@@ -38,15 +38,15 @@ public class LivroController {
         livroService.deletar(id);
     }
 
-    //PUT/livros/1/alugar
+    // PUT /livros/1/alugar
     @PutMapping("/{id}/alugar")
-    public Livro alugar(@pathVariable long id) {
+    public Livro alugar(@PathVariable Long id) {
         return livroService.alugar(id);
     }
 
-    //PUT/livros/1/devolver
+    // PUT /livros/1/devolver
     @PutMapping("/{id}/devolver")
-    public Livro devolver(@pathVariable long id) {
+    public Livro devolver(@PathVariable Long id) {
         return livroService.devolver(id);
     }
 
