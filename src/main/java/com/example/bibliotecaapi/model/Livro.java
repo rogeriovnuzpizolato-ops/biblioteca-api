@@ -19,6 +19,9 @@ public class Livro {
     @Column(nullable = false)
     private Integer anoPublicacao;
 
+    @Column(nullable = false)
+    private boolean disponivel = true;
+
     // Construtor vazio (o JPA exige)
     public Livro() {
     }
@@ -54,5 +57,13 @@ public class Livro {
 
     public void setAnoPublicacao(Integer anoPublicacao) {
         this.anoPublicacao = anoPublicacao;
+    }
+
+    public Boolean getDisponivel(){
+        return disponivel;
+    }
+
+    public void setDisponivel(Boolean disponivel){
+        this.disponivel = disponivel;
     }
 }
