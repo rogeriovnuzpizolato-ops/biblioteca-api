@@ -4,6 +4,8 @@ import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.example.bibliotecaapi.exception.LivroNaoEncontradoException;
+import com.example.bibliotecaapi.exception.RegraDeNegocioException;
 
 import java.util.List;
 
@@ -35,31 +37,23 @@ public class LivroService {
 
     //alugar livro
     public Livro alugar(Long id) {
-        Livro livro = livroRepository.findById(id).orElse(null);
+        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
 
-        if(livro == null){
-            throw new RuntimeException("Livro não Encontrado");
-        }
-
-        if(!livro.getDisponivel()){
-            throw new RuntimeException("Livro já está emprestado");
+        if (!livro.getDisponivel()) {
+            throw new RegraDeNegocioException("Livro já está emprestado");
         }
 
         livro.setDisponivel(false);
         return livroRepository.save(livro);
     }
 
-    //devolver Livro
-    public Livro devolver(Long id){
-        Livro livro = livroRepository.findById(id).orElse(null);
+    public Livro devolver(Long id) {
+        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
 
-        if(livro == null){
-            throw new RuntimeException("Livro não encontrado");
+        if (livro.getDisponivel()) {
+            throw new RegraDeNegocioException("Livro já está disponível, não estava emprestado");
         }
 
-        if(livro.getDisponivel()){
-            throw new RuntimeException("Livro disponivel, não estava emprestado");
-        }
         livro.setDisponivel(true);
         return livroRepository.save(livro);
     }
