@@ -18,5 +18,8 @@ public class Usuario {
 
     private String senha;
 
+public Usuario(){
+
+}
 
 }
