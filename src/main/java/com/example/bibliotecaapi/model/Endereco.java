@@ -19,4 +19,9 @@ public class Endereco {
     private Integer cep;
 
     private Integer numero;
+
+//    construtor vazio
+    public Endereco(){
+
+    }
 }
