@@ -1,4 +1,7 @@
 package com.example.bibliotecaapi.repository;
 
-public interface UsuarioRepository {
+import com.example.bibliotecaapi.model.Usuario;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface UsuarioRepository extends JpaRepository< Usuario, Long>{
 }
