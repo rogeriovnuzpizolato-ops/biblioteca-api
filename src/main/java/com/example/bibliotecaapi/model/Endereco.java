@@ -12,10 +12,12 @@ public class Endereco {
 
     private String bairro;
 
+    @Column(nullable = false)
     private String cidade;
 
     private String estado;
 
+    @Column(nullable = false)
     private Integer cep;
 
     private Integer numero;
