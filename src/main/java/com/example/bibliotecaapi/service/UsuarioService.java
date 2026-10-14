@@ -13,6 +13,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
+//    construtor
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder ) {
@@ -20,4 +21,10 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
+//    metodo cadastrar usuario
+    public Usuario cadastrar(Usuario usuario){
+        String senhaHash = passwordEncoder.encode(usuario.getSenha());
+        usuario.setSenha(senhaHash);
+        return usuarioRepository.save(usuario);
+    }
 }
