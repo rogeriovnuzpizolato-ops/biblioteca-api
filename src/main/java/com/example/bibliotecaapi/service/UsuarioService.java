@@ -1,5 +1,7 @@
 package com.example.bibliotecaapi.service;
 
+import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
+import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -22,9 +24,26 @@ public class UsuarioService {
     }
 
 //    metodo cadastrar usuario
-    public Usuario cadastrar(Usuario usuario){
-        String senhaHash = passwordEncoder.encode(usuario.getSenha());
+    public UsuarioRespostaDTO cadastrar(UsuarioCadastroDTO dados){
+
+        Usuario usuario = new Usuario();
+
+        usuario.setCpf(dados.getCpf());
+        usuario.setEmail(dados.getEmail());
+        usuario.setNome(dados.getNome());
+
+        String senhaHash = passwordEncoder.encode(dados.getSenha());
         usuario.setSenha(senhaHash);
-        return usuarioRepository.save(usuario);
+
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+
+        UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
+
+        resposta.setId(usuarioSalvo.getId());
+        resposta.setCpf(usuarioSalvo.getCpf());
+        resposta.setEmail(usuarioSalvo.getEmail());
+        resposta.setNome(usuarioSalvo.getNome());
+
+        return resposta;
     }
 }

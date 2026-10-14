@@ -58,4 +58,8 @@ public Usuario(){
     public void setSenha(String senha) {
         this.senha = senha;
     }
+
+    public Long getId() {
+        return id;
+    }
 }
