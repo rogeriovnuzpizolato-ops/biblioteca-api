@@ -1,5 +1,6 @@
 package com.example.bibliotecaapi.service;
 
+import com.example.bibliotecaapi.dto.LoginDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.model.Usuario;
@@ -46,4 +47,31 @@ public class UsuarioService {
 
         return resposta;
     }
+
+//    metodo autenticarUsuario
+   public UsuarioRespostaDTO autenticar(LoginDTO dados){
+       Usuario usuario = usuarioRepository
+               .findByEmail(dados.getEmail())
+               .orElseThrow(() ->
+                       new RuntimeException("Credenciais inválidas"));
+
+       boolean senhaCorreta = passwordEncoder.matches(
+               dados.getSenha(),
+               usuario.getSenha()
+       );
+
+       if (!senhaCorreta){
+           throw new RuntimeException("Credenciais Invalidas");
+       }
+
+       UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
+       resposta.setId(usuario.getId());
+       resposta.setCpf(usuario.getCpf());
+       resposta.setEmail(usuario.getEmail());
+       resposta.setNome(usuario.getNome());
+
+       return resposta;
+
+   }
+
 }
