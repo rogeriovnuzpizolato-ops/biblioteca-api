@@ -3,6 +3,7 @@ package com.example.bibliotecaapi.controller;
 import com.example.bibliotecaapi.service.UsuarioService;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
+import com.example.bibliotecaapi.dto.LoginDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,5 +28,12 @@ public class UsuarioController {
         UsuarioRespostaDTO resposta = usuarioService.cadastrar(dados);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuarioRespostaDTO> login(@RequestBody LoginDTO dados){
+        UsuarioRespostaDTO resposta = usuarioService.autenticar(dados);
+
+        return ResponseEntity.ok(resposta);
     }
 }
