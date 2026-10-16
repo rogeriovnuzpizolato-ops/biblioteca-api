@@ -3,6 +3,7 @@ package com.example.bibliotecaapi.service;
 import com.example.bibliotecaapi.dto.LoginDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
+import com.example.bibliotecaapi.exception.CredencialInvalidaException;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class UsuarioService {
        Usuario usuario = usuarioRepository
                .findByEmail(dados.getEmail())
                .orElseThrow(() ->
-                       new RuntimeException("Credenciais inválidas"));
+                       new CredencialInvalidaException());
 
        boolean senhaCorreta = passwordEncoder.matches(
                dados.getSenha(),
@@ -61,7 +62,7 @@ public class UsuarioService {
        );
 
        if (!senhaCorreta){
-           throw new RuntimeException("Credenciais Invalidas");
+           throw new CredencialInvalidaException();
        }
 
        UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
