@@ -4,6 +4,7 @@ import com.example.bibliotecaapi.service.UsuarioService;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.LoginDTO;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,7 +32,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioRespostaDTO> login(@RequestBody LoginDTO dados){
+    public ResponseEntity<UsuarioRespostaDTO> login(@Valid @RequestBody LoginDTO dados){
         UsuarioRespostaDTO resposta = usuarioService.autenticar(dados);
 
         return ResponseEntity.ok(resposta);
