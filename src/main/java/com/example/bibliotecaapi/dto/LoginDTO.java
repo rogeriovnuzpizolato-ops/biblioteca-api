@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Email;
 public class LoginDTO {
 
     @NotBlank(message = "O email é obrigatório")
-    @email(message = "Informe um email válido")
+    @Email(message = "Informe um email válido")
     private String email;
 
     @NotBlank(message = "A senha é obrigatória")

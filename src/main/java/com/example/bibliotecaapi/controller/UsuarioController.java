@@ -25,7 +25,7 @@ public class UsuarioController {
 
     @PostMapping
     public ResponseEntity<UsuarioRespostaDTO> cadastrar(
-            @RequestBody UsuarioCadastroDTO dados){
+            @Valid @RequestBody UsuarioCadastroDTO dados){
         UsuarioRespostaDTO resposta = usuarioService.cadastrar(dados);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
