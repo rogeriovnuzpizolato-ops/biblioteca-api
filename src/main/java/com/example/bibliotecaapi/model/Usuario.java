@@ -68,4 +68,12 @@ public Usuario(){
     public Long getId() {
         return id;
     }
+
+    public Endereco getEndereco() {
+        return endereco;
+    }
+
+    public void setEndereco(Endereco endereco) {
+        this.endereco = endereco;
+    }
 }
