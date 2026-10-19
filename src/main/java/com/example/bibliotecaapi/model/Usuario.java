@@ -1,11 +1,17 @@
 package com.example.bibliotecaapi.model;
 
 import jakarta.persistence.*;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn ;
 
 @Entity
 @Table(name = "usuario")
 
 public class Usuario {
+    @OneToOne
+    @JoinColumn(name = "endereco_id")
+    private Endereco endereco;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
