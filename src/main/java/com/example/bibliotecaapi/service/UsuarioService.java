@@ -41,6 +41,17 @@ public class UsuarioService {
         String senhaHash = passwordEncoder.encode(dados.getSenha());
         usuario.setSenha(senhaHash);
 
+        if (dados.getEndereco() != null){
+
+            Endereco endereco = new Endereco();
+
+            endereco.setBairro(dados.getEndereco().getBairro());
+            endereco.setCidade(dados.getEndereco().getCidade());
+            endereco.setEstado(dados.getEndereco().getEstado());
+            endereco.setCep(dados.getEndereco().getCep());
+            endereco.setNumero(dados.getEndereco().getNumero());
+        }
+
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
 
         UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
