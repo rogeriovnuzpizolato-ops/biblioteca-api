@@ -50,6 +50,10 @@ public class UsuarioService {
             endereco.setEstado(dados.getEndereco().getEstado());
             endereco.setCep(dados.getEndereco().getCep());
             endereco.setNumero(dados.getEndereco().getNumero());
+
+            Endereco enderecoSalvo = enderecoRepository.save(endereco);
+
+
         }
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
