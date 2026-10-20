@@ -53,7 +53,7 @@ public class UsuarioService {
 
             Endereco enderecoSalvo = enderecoRepository.save(endereco);
 
-
+            usuario.setEndereco(enderecoSalvo);
         }
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
