@@ -1,10 +1,12 @@
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.LoginDTO;
+import com.example.bibliotecaapi.model.Endereco;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.exception.CredencialInvalidaException;
 import com.example.bibliotecaapi.model.Usuario;
+import com.example.bibliotecaapi.repository.EnderecoRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,14 +15,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Service
 public class UsuarioService {
 
-
+    private final EnderecoRepository enderecoRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
 //    construtor
     public UsuarioService(
+            EnderecoRepository enderecoRepository,
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder ) {
+        this.enderecoRepository = enderecoRepository;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -36,6 +40,21 @@ public class UsuarioService {
 
         String senhaHash = passwordEncoder.encode(dados.getSenha());
         usuario.setSenha(senhaHash);
+
+        if (dados.getEndereco() != null){
+
+            Endereco endereco = new Endereco();
+
+            endereco.setBairro(dados.getEndereco().getBairro());
+            endereco.setCidade(dados.getEndereco().getCidade());
+            endereco.setEstado(dados.getEndereco().getEstado());
+            endereco.setCep(dados.getEndereco().getCep());
+            endereco.setNumero(dados.getEndereco().getNumero());
+
+            Endereco enderecoSalvo = enderecoRepository.save(endereco);
+
+            usuario.setEndereco(enderecoSalvo);
+        }
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
 

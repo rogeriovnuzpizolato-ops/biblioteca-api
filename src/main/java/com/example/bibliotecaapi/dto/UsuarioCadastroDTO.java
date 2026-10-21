@@ -19,6 +19,8 @@ public class UsuarioCadastroDTO {
     @Size(min = 8, message = "A senha deve ter ao menos 8 caracteres")
     private String senha;
 
+    private EnderecoDTO endereco;
+
 //getters e setters
 
     public String getSenha() {
@@ -51,5 +53,13 @@ public class UsuarioCadastroDTO {
 
     public void setCpf(String cpf) {
         this.cpf = cpf;
+    }
+
+    public EnderecoDTO getEndereco() {
+        return endereco;
+    }
+
+    public void setEndereco(EnderecoDTO endereco) {
+        this.endereco = endereco;
     }
 }
