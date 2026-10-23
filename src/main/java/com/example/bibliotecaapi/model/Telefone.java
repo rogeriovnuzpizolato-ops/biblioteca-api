@@ -42,8 +42,8 @@ public class Telefone {
         return numero;
     }
 
-    public void setNumero(String telefone) {
-        this.numero = telefone;
+    public void setNumero(String numero) {
+        this.numero = numero;
     }
 
     public Usuario getUsuario() {
