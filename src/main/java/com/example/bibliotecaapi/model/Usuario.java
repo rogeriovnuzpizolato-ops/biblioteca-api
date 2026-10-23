@@ -86,4 +86,11 @@ public Usuario(){
     public List<Telefone> getTelefones() {
         return telefones;
     }
+
+//    metodo adicionarTelefone
+
+    public void adicionarTelefone(Telefone telefone){
+    telefones.add(telefone);
+    telefone.setUsuario(this);
+    }
 }
