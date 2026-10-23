@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.JoinColumn ;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "usuario")
 
@@ -11,6 +14,9 @@ public class Usuario {
     @OneToOne
     @JoinColumn(name = "endereco_id")
     private Endereco endereco;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Telefone> telefones = new ArrayList<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -75,5 +81,16 @@ public Usuario(){
 
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    public List<Telefone> getTelefones() {
+        return telefones;
+    }
+
+//    metodo adicionarTelefone
+
+    public void adicionarTelefone(Telefone telefone){
+    telefones.add(telefone);
+    telefone.setUsuario(this);
     }
 }
