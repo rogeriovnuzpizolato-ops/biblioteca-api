@@ -82,4 +82,8 @@ public Usuario(){
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
     }
+
+    public List<Telefone> getTelefones() {
+        return telefones;
+    }
 }
