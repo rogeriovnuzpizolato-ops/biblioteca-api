@@ -1,11 +1,16 @@
 package com.example.bibliotecaapi.dto;
 
+import com.example.bibliotecaapi.model.TipoTelefone;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 public class TelefoneDTO {
     @NotBlank
+    @Pattern( regexp = "^\\d{10,11}$")
     private String numero;
-    private String tipo;
+    @NotNull
+    private TipoTelefone tipo;
 
     public TelefoneDTO(){
 
@@ -19,11 +24,11 @@ public class TelefoneDTO {
         this.numero = numero;
     }
 
-    public String getTipo() {
+    public TipoTelefone getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoTelefone tipo) {
         this.tipo = tipo;
     }
 }
