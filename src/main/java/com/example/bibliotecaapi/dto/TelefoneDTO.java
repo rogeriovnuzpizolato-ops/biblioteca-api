@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 
 public class TelefoneDTO {
     @NotBlank
-    @Pattern( regexp = "^\\d{10,11}$")
+    @Pattern( regexp = "^\\d{10,11}$",message = "O telefone deve conter DDD e 10 ou 11 dígitos")
     private String numero;
     @NotNull
     private TipoTelefone tipo;
