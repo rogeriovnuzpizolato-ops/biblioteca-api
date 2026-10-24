@@ -70,4 +70,12 @@ public class UsuarioCadastroDTO {
     public void setEndereco(EnderecoDTO endereco) {
         this.endereco = endereco;
     }
+
+    public List<TelefoneDTO> getTelefones() {
+        return telefones;
+    }
+
+    public void setTelefones(List<TelefoneDTO> telefones) {
+        this.telefones = telefones;
+    }
 }
