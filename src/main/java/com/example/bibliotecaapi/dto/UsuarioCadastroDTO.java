@@ -12,7 +12,7 @@ public class UsuarioCadastroDTO {
     @NotBlank(message = "O cpf é obrigatório")
     private String cpf;
 
-    @NotBlank(message = "O email é obrigaório")
+    @NotBlank(message = "O email é obrigatório")
     @Email(message = "Informe um Email válido")
     private String email;
 
@@ -26,7 +26,7 @@ public class UsuarioCadastroDTO {
     private EnderecoDTO endereco;
 
     @Valid
-    @NotEmpty
+    @NotEmpty(message = "Adicione ao menos um numero de telefone")
     private List<TelefoneDTO> telefones = new ArrayList<>();
 
 //getters e setters
