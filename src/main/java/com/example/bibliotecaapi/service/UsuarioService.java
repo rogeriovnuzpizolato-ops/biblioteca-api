@@ -1,12 +1,15 @@
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.LoginDTO;
+import com.example.bibliotecaapi.dto.TelefoneDTO;
 import com.example.bibliotecaapi.model.Endereco;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.exception.CredencialInvalidaException;
+import com.example.bibliotecaapi.model.Telefone;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EnderecoRepository;
+import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,14 +21,17 @@ public class UsuarioService {
     private final EnderecoRepository enderecoRepository;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TelefoneRepository telefoneRepository;
 
 //    construtor
     public UsuarioService(
-            EnderecoRepository enderecoRepository,
             UsuarioRepository usuarioRepository,
+            EnderecoRepository enderecoRepository,
+            TelefoneRepository telefoneRepository,
             PasswordEncoder passwordEncoder ) {
-        this.enderecoRepository = enderecoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.enderecoRepository = enderecoRepository;
+        this.telefoneRepository = telefoneRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -54,6 +60,17 @@ public class UsuarioService {
             Endereco enderecoSalvo = enderecoRepository.save(endereco);
 
             usuario.setEndereco(enderecoSalvo);
+        }
+
+        if(dados.getTelefones() != null){
+            for(TelefoneDTO telefoneDTO : dados.getTelefones()){
+                Telefone telefone = new Telefone();
+
+                telefone.setNumero(telefoneDTO.getNumero());
+                telefone.setTipo(telefoneDTO.getTipo());
+
+                usuario.adicionarTelefone(telefone);
+            }
         }
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
