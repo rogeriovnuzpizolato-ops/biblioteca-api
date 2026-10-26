@@ -1,42 +1,80 @@
+
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.LoginDTO;
 import com.example.bibliotecaapi.dto.TelefoneDTO;
-import com.example.bibliotecaapi.model.Endereco;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.exception.CredencialInvalidaException;
+import com.example.bibliotecaapi.exception.RegraDeNegocioException;
+import com.example.bibliotecaapi.model.Endereco;
 import com.example.bibliotecaapi.model.Telefone;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EnderecoRepository;
 import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
-import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UsuarioService {
 
     private final EnderecoRepository enderecoRepository;
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
     private final TelefoneRepository telefoneRepository;
+    private final PasswordEncoder passwordEncoder;
 
-//    construtor
+    // Construtor
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             EnderecoRepository enderecoRepository,
             TelefoneRepository telefoneRepository,
-            PasswordEncoder passwordEncoder ) {
+            PasswordEncoder passwordEncoder) {
+
         this.usuarioRepository = usuarioRepository;
         this.enderecoRepository = enderecoRepository;
         this.telefoneRepository = telefoneRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-//    metodo cadastrar usuario
-    public UsuarioRespostaDTO cadastrar(UsuarioCadastroDTO dados){
+    // Método privado para validar telefones
+    private void validarTelefones(List<TelefoneDTO> telefones) {
+
+        if (telefones == null || telefones.isEmpty()) {
+            return;
+        }
+
+        // Verifica números repetidos na própria lista
+        Set<String> numeros = telefones.stream()
+                .map(TelefoneDTO::getNumero)
+                .collect(Collectors.toSet());
+
+        if (numeros.size() < telefones.size()) {
+            throw new RegraDeNegocioException(
+                    "A lista contém números de telefone repetidos."
+            );
+        }
+
+        // Verifica números já cadastrados no banco
+        for (String numero : numeros) {
+
+            if (telefoneRepository.existsByNumero(numero)) {
+                throw new RegraDeNegocioException(
+                        "O telefone " + numero + " já está cadastrado."
+                );
+            }
+        }
+    }
+
+    // Método para cadastrar usuário
+    public UsuarioRespostaDTO cadastrar(UsuarioCadastroDTO dados) {
+
+        // Validar antes de criar o usuário ou salvar dados
+        validarTelefones(dados.getTelefones());
 
         Usuario usuario = new Usuario();
 
@@ -47,7 +85,8 @@ public class UsuarioService {
         String senhaHash = passwordEncoder.encode(dados.getSenha());
         usuario.setSenha(senhaHash);
 
-        if (dados.getEndereco() != null){
+        // Cadastrar endereço, caso tenha sido informado
+        if (dados.getEndereco() != null) {
 
             Endereco endereco = new Endereco();
 
@@ -62,8 +101,11 @@ public class UsuarioService {
             usuario.setEndereco(enderecoSalvo);
         }
 
-        if(dados.getTelefones() != null){
-            for(TelefoneDTO telefoneDTO : dados.getTelefones()){
+        // Associar telefones ao usuário
+        if (dados.getTelefones() != null) {
+
+            for (TelefoneDTO telefoneDTO : dados.getTelefones()) {
+
                 Telefone telefone = new Telefone();
 
                 telefone.setNumero(telefoneDTO.getNumero());
@@ -73,8 +115,10 @@ public class UsuarioService {
             }
         }
 
+        // Salvar usuário
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
 
+        // Montar resposta
         UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
 
         resposta.setId(usuarioSalvo.getId());
@@ -85,30 +129,29 @@ public class UsuarioService {
         return resposta;
     }
 
-//    metodo autenticarUsuario
-   public UsuarioRespostaDTO autenticar(LoginDTO dados){
-       Usuario usuario = usuarioRepository
-               .findByEmail(dados.getEmail())
-               .orElseThrow(() ->
-                       new CredencialInvalidaException());
+    // Método para autenticar usuário
+    public UsuarioRespostaDTO autenticar(LoginDTO dados) {
 
-       boolean senhaCorreta = passwordEncoder.matches(
-               dados.getSenha(),
-               usuario.getSenha()
-       );
+        Usuario usuario = usuarioRepository
+                .findByEmail(dados.getEmail())
+                .orElseThrow(CredencialInvalidaException::new);
 
-       if (!senhaCorreta){
-           throw new CredencialInvalidaException();
-       }
+        boolean senhaCorreta = passwordEncoder.matches(
+                dados.getSenha(),
+                usuario.getSenha()
+        );
 
-       UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
-       resposta.setId(usuario.getId());
-       resposta.setCpf(usuario.getCpf());
-       resposta.setEmail(usuario.getEmail());
-       resposta.setNome(usuario.getNome());
+        if (!senhaCorreta) {
+            throw new CredencialInvalidaException();
+        }
 
-       return resposta;
+        UsuarioRespostaDTO resposta = new UsuarioRespostaDTO();
 
-   }
+        resposta.setId(usuario.getId());
+        resposta.setCpf(usuario.getCpf());
+        resposta.setEmail(usuario.getEmail());
+        resposta.setNome(usuario.getNome());
 
+        return resposta;
+    }
 }
