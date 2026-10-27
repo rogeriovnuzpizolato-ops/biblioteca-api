@@ -94,7 +94,7 @@ public Usuario(){
     telefone.setUsuario(this);
     }
 
-//    remover telefone
+//   metodo removerTelefone
 
     public void removerTelefone(Telefone telefone){
     telefones.remove(telefone);
