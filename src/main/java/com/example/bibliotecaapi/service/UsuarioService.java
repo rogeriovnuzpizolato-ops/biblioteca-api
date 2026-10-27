@@ -13,6 +13,7 @@ import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EnderecoRepository;
 import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +42,7 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Método privado para validar telefones
+    // Metodo privado para validar telefones
     private void validarTelefones(List<TelefoneDTO> telefones) {
 
         if (telefones == null || telefones.isEmpty()) {
@@ -70,7 +71,8 @@ public class UsuarioService {
         }
     }
 
-    // Método para cadastrar usuário
+    // Metodo para cadastrar usuário
+    @Transactional
     public UsuarioRespostaDTO cadastrar(UsuarioCadastroDTO dados) {
 
         // Validar antes de criar o usuário ou salvar dados
@@ -129,7 +131,7 @@ public class UsuarioService {
         return resposta;
     }
 
-    // Método para autenticar usuário
+    // Metodo para autenticar usuário
     public UsuarioRespostaDTO autenticar(LoginDTO dados) {
 
         Usuario usuario = usuarioRepository
