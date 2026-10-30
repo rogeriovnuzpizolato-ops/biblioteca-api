@@ -1,6 +1,6 @@
 package com.example.bibliotecaapi.controller;
 
-import com.example.bibliotecaapi.dto.TelefoneDTO;
+
 import com.example.bibliotecaapi.service.TelefoneService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

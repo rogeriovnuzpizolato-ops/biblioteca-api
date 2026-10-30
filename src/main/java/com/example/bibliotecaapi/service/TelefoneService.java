@@ -1,18 +1,23 @@
 package com.example.bibliotecaapi.service;
 
 
+import com.example.bibliotecaapi.model.Telefone;
+import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.example.bibliotecaapi.dto.TelefoneDTO;
 
 @Service
 public class TelefoneService {
     private final UsuarioRepository usuarioRepository;
+    private final TelefoneRepository telefoneRepository;
 
-    public TelefoneService(UsuarioRepository usuarioRepository){
+    public TelefoneService(UsuarioRepository usuarioRepository, TelefoneRepository telefoneRepository){
         this.usuarioRepository = usuarioRepository;
+        this.telefoneRepository = telefoneRepository;
     }
 
     @Transactional
@@ -39,5 +44,28 @@ public class TelefoneService {
       }
 
       usuario.removerTelefone(telefone);
+    }
+
+    @Transactional
+    public void adicionar(Long usuarioId, TelefoneDTO dados){
+        var usuario = usuarioRepository.findById(usuarioId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "usuario não encontrado"
+        ));
+
+        if(telefoneRepository.existsByNumero(dados.getNumero())){
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Telefone já cadastrado"
+            );
+        }
+
+        Telefone telefone = new Telefone();
+        telefone.setNumero(dados.getNumero());
+        telefone.setTipo(dados.getTipo());
+
+        usuario.adicionarTelefone(telefone);
+
+        usuarioRepository.save(usuario);
     }
 }
