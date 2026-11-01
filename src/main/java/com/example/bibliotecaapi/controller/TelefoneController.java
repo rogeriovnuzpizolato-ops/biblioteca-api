@@ -39,4 +39,12 @@ public class TelefoneController {
         return ResponseEntity.ok(telefoneService.listarPorUsuario(usuarioId));
     }
 
+    @PutMapping
+    public ResponseEntity<Void> tualizar(
+            @PathVariable Long usuarioId, @PathVariable Long telefoneId,@RequestBody @Valid TelefoneDTO dados
+    ){
+        telefoneService.atualizar(usuarioId, telefoneId, dados);
+        return ResponseEntity.noContent().build();
+    }
+
 }
