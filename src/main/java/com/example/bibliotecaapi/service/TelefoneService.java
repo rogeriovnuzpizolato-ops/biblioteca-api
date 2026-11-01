@@ -1,6 +1,7 @@
 package com.example.bibliotecaapi.service;
 
 
+import com.example.bibliotecaapi.dto.TelefoneRespostaDTO;
 import com.example.bibliotecaapi.model.Telefone;
 import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
@@ -9,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.bibliotecaapi.dto.TelefoneDTO;
+
+import java.util.List;
 
 @Service
 public class TelefoneService {
@@ -67,5 +70,18 @@ public class TelefoneService {
         usuario.adicionarTelefone(telefone);
 
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TelefoneRespostaDTO> listarPorUsuario(Long usuarioId){
+        var usuario = usuarioRepository.findById(usuarioId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+
+        return usuario.getTelefones()
+                .stream()
+                .map(TelefoneRespostaDTO::new)
+                .toList();
     }
 }
