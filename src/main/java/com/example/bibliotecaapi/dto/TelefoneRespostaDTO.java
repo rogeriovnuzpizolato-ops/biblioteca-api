@@ -1,5 +1,6 @@
 package com.example.bibliotecaapi.dto;
 
+import com.example.bibliotecaapi.model.Telefone;
 import com.example.bibliotecaapi.model.TipoTelefone;
 
 public class TelefoneRespostaDTO {
@@ -7,8 +8,10 @@ public class TelefoneRespostaDTO {
     private String numero;
     private TipoTelefone tipo;
 
-    public TelefoneRespostaDTO(){
-
+    public TelefoneRespostaDTO(Telefone telefone){
+        this.id = telefone.getId();
+        this.numero = telefone.getNumero();
+        this.tipo = telefone.getTipo();
     }
 
     public String getNumero() {
