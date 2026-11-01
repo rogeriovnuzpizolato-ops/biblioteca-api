@@ -84,4 +84,32 @@ public class TelefoneService {
                 .map(TelefoneRespostaDTO::new)
                 .toList();
     }
+
+    @Transactional
+    public void atualizar(Long usuarioId, Long telefoneId, TelefoneDTO dados){
+        var usuario = usuarioRepository.findById(usuarioId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+
+        var telefone = usuario.getTelefones()
+                .stream()
+                .filter(t -> t.getId().equals(telefoneId))
+                .findFirst()
+                .orElseThrow(()-> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Telefone não encontrado para esse usuario"
+                ));
+
+        if(!dados.getNumero().equals(telefone.getNumero()) && telefoneRepository.existsByNumero(dados.getNumero())){
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Telefone já cadastrado"
+            );
+        }
+
+        telefone.setNumero(dados.getNumero());
+        telefone.setTipo(dados.getTipo());
+    }
+
 }
