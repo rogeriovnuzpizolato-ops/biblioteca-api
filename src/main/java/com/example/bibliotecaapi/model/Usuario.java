@@ -93,4 +93,11 @@ public Usuario(){
     telefones.add(telefone);
     telefone.setUsuario(this);
     }
+
+//   metodo removerTelefone
+
+    public void removerTelefone(Telefone telefone){
+    telefones.remove(telefone);
+    telefone.setUsuario(null);
+    }
 }
