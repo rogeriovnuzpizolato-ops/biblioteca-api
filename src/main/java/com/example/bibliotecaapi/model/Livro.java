@@ -18,22 +18,16 @@ public class Livro {
     private String autor;
 
     @Column(nullable = false)
-    private Integer anoPublicacao;
+    private Integer anoLancamento;
+
+    @Column(nullable = false, unique = true)
+    private String isbn;
 
     @Column(nullable = false)
-    private boolean disponivel = true;
+    private Integer quantidadeEstoque;
 
-    // Construtor vazio (o JPA exige)
-    public Livro() {
-    }
+    public Livro(){
 
-    // Getters e Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getTitulo() {
@@ -52,19 +46,31 @@ public class Livro {
         this.autor = autor;
     }
 
-    public Integer getAnoPublicacao() {
-        return anoPublicacao;
+    public Integer getAnoLancamento() {
+        return anoLancamento;
     }
 
-    public void setAnoPublicacao(Integer anoPublicacao) {
-        this.anoPublicacao = anoPublicacao;
+    public void setAnoLancamento(Integer anoLancamento) {
+        this.anoLancamento = anoLancamento;
     }
 
-    public Boolean getDisponivel(){
-        return disponivel;
+    public String getIsbn() {
+        return isbn;
     }
 
-    public void setDisponivel(Boolean disponivel){
-        this.disponivel = disponivel;
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public Integer getQuantidadeEstoque() {
+        return quantidadeEstoque;
+    }
+
+    public void setQuantidadeEstoque(Integer quantidadeEstoque) {
+        this.quantidadeEstoque = quantidadeEstoque;
+    }
+
+    public Long getId() {
+        return id;
     }
 }

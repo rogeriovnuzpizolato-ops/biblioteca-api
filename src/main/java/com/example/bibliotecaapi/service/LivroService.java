@@ -11,9 +11,12 @@ import java.util.List;
 
 @Service
 public class LivroService {
+    private final LivroRepository livroRepository;
 
-    @Autowired
-    private LivroRepository livroRepository;
+    public LivroService(LivroRepository livroRepository){
+        this.livroRepository = livroRepository;
+    }
+
 
     // Listar todos os livros
     public List<Livro> listarTodos() {
@@ -22,7 +25,9 @@ public class LivroService {
 
     // Buscar um livro por ID
     public Livro buscarPorId(Long id) {
-        return livroRepository.findById(id).orElse(null);
+        return livroRepository.findById(id).orElseThrow(()-> new LivroNaoEncontradoException(
+                "Livro não encontrado com o ID: " +  id
+        ));
     }
 
     // Salvar (criar ou atualizar) um livro
@@ -35,26 +40,4 @@ public class LivroService {
         livroRepository.deleteById(id);
     }
 
-    //alugar livro
-    public Livro alugar(Long id) {
-        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
-
-        if (!livro.getDisponivel()) {
-            throw new RegraDeNegocioException("Livro já está emprestado");
-        }
-
-        livro.setDisponivel(false);
-        return livroRepository.save(livro);
-    }
-
-    public Livro devolver(Long id) {
-        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
-
-        if (livro.getDisponivel()) {
-            throw new RegraDeNegocioException("Livro já está disponível, não estava emprestado");
-        }
-
-        livro.setDisponivel(true);
-        return livroRepository.save(livro);
-    }
 }
