@@ -20,7 +20,7 @@ public class Livro {
     @Column(nullable = false)
     private Integer anoLancamento;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String isbn;
 
     @Column(nullable = false)
@@ -68,5 +68,9 @@ public class Livro {
 
     public void setQuantidadeEstoque(Integer quantidadeEstoque) {
         this.quantidadeEstoque = quantidadeEstoque;
+    }
+
+    public Long getId() {
+        return id;
     }
 }

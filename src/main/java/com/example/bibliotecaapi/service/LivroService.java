@@ -35,26 +35,4 @@ public class LivroService {
         livroRepository.deleteById(id);
     }
 
-    //alugar livro
-    public Livro alugar(Long id) {
-        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
-
-        if (!livro.getDisponivel()) {
-            throw new RegraDeNegocioException("Livro já está emprestado");
-        }
-
-        livro.setDisponivel(false);
-        return livroRepository.save(livro);
-    }
-
-    public Livro devolver(Long id) {
-        Livro livro = livroRepository.findById(id).orElseThrow(() -> new LivroNaoEncontradoException("Livro não encontrado"));
-
-        if (livro.getDisponivel()) {
-            throw new RegraDeNegocioException("Livro já está disponível, não estava emprestado");
-        }
-
-        livro.setDisponivel(true);
-        return livroRepository.save(livro);
-    }
 }
