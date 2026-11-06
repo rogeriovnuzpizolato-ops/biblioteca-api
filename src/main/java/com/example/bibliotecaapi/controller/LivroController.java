@@ -1,19 +1,31 @@
 package com.example.bibliotecaapi.controller;
 
+import com.example.bibliotecaapi.dto.LivroCadastroDTO;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.service.LivroService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/livros")
-@CrossOrigin(origins = "*")
 public class LivroController {
 
-    @Autowired
-    private LivroService livroService;
+    private final LivroService livroService;
+
+    public LivroController(LivroService livroService){
+        this.livroService = livroService;
+    }
+
+    @PostMapping
+    public ResponseEntity<Livro> cadastrar(@RequestBody @Valid LivroCadastroDTO dados){
+        Livro livro = livroService.cadastrar(dados);
+        return ResponseEntity.status(HttpStatus.CREATED).body(livro);
+    }
 
     // GET /livros -> lista todos
     @GetMapping
@@ -27,11 +39,6 @@ public class LivroController {
         return livroService.buscarPorId(id);
     }
 
-    // POST /livros -> cria um livro novo
-    @PostMapping
-    public Livro salvar(@RequestBody Livro livro) {
-        return livroService.salvar(livro);
-    }
 
     // DELETE /livros/1 -> remove um livro
     @DeleteMapping("/{id}")
@@ -39,16 +46,5 @@ public class LivroController {
         livroService.deletar(id);
     }
 
-    // PUT /livros/1/alugar
-    @PutMapping("/{id}/alugar")
-    public Livro alugar(@PathVariable Long id) {
-        return livroService.alugar(id);
-    }
-
-    // PUT /livros/1/devolver
-    @PutMapping("/{id}/devolver")
-    public Livro devolver(@PathVariable Long id) {
-        return livroService.devolver(id);
-    }
 
 }
