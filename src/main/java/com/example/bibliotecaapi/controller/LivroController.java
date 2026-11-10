@@ -39,6 +39,11 @@ public class LivroController {
         return livroService.buscarPorId(id);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Livro> atualizar(@PathVariable Long id, @RequestBody @Valid LivroCadastroDTO dados){
+        Livro livro = livroService.atualizar(id, dados);
+        return ResponseEntity.status(HttpStatus.OK).body(livro);
+    }
 
     // DELETE /livros/1 -> remove um livro
     @DeleteMapping("/{id}")
