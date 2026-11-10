@@ -57,6 +57,7 @@ public class LivroService {
 
     // Deletar um livro
     public void deletar(Long id) {
+        buscarPorId(id);
         livroRepository.deleteById(id);
     }
 
