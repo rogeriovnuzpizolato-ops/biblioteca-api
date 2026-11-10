@@ -47,8 +47,9 @@ public class LivroController {
 
     // DELETE /livros/1 -> remove um livro
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id) {
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
         livroService.deletar(id);
+        return  ResponseEntity.noContent().build();
     }
 
 
