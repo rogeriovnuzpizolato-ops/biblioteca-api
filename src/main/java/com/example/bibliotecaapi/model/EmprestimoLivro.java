@@ -1,0 +1,26 @@
+package com.example.bibliotecaapi.model;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "emprestimo_livro")
+public class EmprestimoLivro {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "emprestimo_id", nullable = false)
+    private Emprestimo emprestimo;
+
+    @ManyToOne
+    @JoinColumn(name = "livro_id", nullable = false)
+    private Livro livro;
+
+    @Enumerated(EnumType.STRING)
+    private StatusEntrega statusEntrega;
+
+    private LocalDate dataDevolucaoEfetiva;
+}
