@@ -1,7 +1,9 @@
 package com.example.bibliotecaapi.service;
 
+import com.example.bibliotecaapi.dto.EmprestimoCadastroDTO;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
+import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,9 +13,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
     private final UsuarioRepository usuarioRepository;
-    public EmprestimoService(EmprestimoRepository emprestimoRepository, UsuarioRepository usuarioRepository){
+    private final LivroRepository livroRepository;
+    public EmprestimoService(EmprestimoRepository emprestimoRepository, UsuarioRepository usuarioRepository,LivroRepository livroRepository){
         this.emprestimoRepository = emprestimoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.livroRepository = livroRepository;
     }
 
     public Usuario buscarUsuario(Long usuarioId){
@@ -23,5 +27,9 @@ public class EmprestimoService {
         ));
 
         return usuario;
+    }
+
+    public void registrarEmprestimo(EmprestimoCadastroDTO dados){
+        Usuario usuario = buscarUsuario(dados.getUsuarioId());
     }
 }
