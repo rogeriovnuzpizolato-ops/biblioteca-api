@@ -10,6 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
@@ -32,12 +35,24 @@ public class EmprestimoService {
 
     public void registrarEmprestimo(EmprestimoCadastroDTO dados){
         Usuario usuario = buscarUsuario(dados.getUsuarioId());
+        Map<Long, Integer> quantidades = new HashMap<>();
+
+        for(Long livroId : dados.getLivrosIds()){
+            int quantidadeAtual = quantidades.getOrDefault(livroId,0);
+            quantidades.put(livroId, quantidadeAtual +1);
+        }
 
         for(Long livroId : dados.getLivrosIds()){
             Livro livro = livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Livro não encontrado"
             ));
+
+            int quantidadeSolicitada = quantidades.get(livroId);
+
+            if(livro.getQuantidadeEstoque() < quantidadeSolicitada){
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"Livro sem estoque disponivel");
+            }
         }
     }
 }
