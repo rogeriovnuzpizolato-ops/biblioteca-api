@@ -1,6 +1,7 @@
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.EmprestimoCadastroDTO;
+import com.example.bibliotecaapi.model.Emprestimo;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -54,5 +56,13 @@ public class EmprestimoService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"Livro sem estoque disponivel");
             }
         }
+
+        Emprestimo emprestimo = new Emprestimo();
+        emprestimo.setUsuario(usuario);
+
+        LocalDate hoje = LocalDate.now();
+        LocalDate prazoDevolucao = hoje.plusDays(5);
+        emprestimo.setDataEmprestimo(hoje);
+        emprestimo.setDataDevolucao(prazoDevolucao);
     }
 }
