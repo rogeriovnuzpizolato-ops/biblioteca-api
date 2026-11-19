@@ -9,6 +9,7 @@ import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
@@ -35,6 +36,7 @@ public class EmprestimoService {
         return usuario;
     }
 
+    @Transactional
     public void registrarEmprestimo(EmprestimoCadastroDTO dados){
         Usuario usuario = buscarUsuario(dados.getUsuarioId());
         Map<Long, Integer> quantidades = new HashMap<>();
@@ -64,5 +66,8 @@ public class EmprestimoService {
         LocalDate prazoDevolucao = hoje.plusDays(5);
         emprestimo.setDataEmprestimo(hoje);
         emprestimo.setDataDevolucao(prazoDevolucao);
+
+
+        Emprestimo emprestimoSalvo = emprestimoRepository.save(emprestimo);
     }
 }
