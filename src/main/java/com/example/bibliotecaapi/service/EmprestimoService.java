@@ -2,6 +2,7 @@ package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.EmprestimoCadastroDTO;
 import com.example.bibliotecaapi.model.Emprestimo;
+import com.example.bibliotecaapi.model.EmprestimoLivro;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
@@ -69,5 +70,14 @@ public class EmprestimoService {
 
 
         Emprestimo emprestimoSalvo = emprestimoRepository.save(emprestimo);
+
+        for(Long livroId : dados.getLivrosIds()){
+            livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Livro não encontrado"
+            ));
+
+            EmprestimoLivro emprestimoLivro = new EmprestimoLivro();
+        }
     }
 }

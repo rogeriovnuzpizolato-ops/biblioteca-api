@@ -23,4 +23,12 @@ public class EmprestimoLivro {
     private StatusEntrega statusEntrega;
 
     private LocalDate dataDevolucaoEfetiva;
+
+    public void setEmprestimo(Emprestimo emprestimo) {
+        this.emprestimo = emprestimo;
+    }
+
+    public void setLivro(Livro livro) {
+        this.livro = livro;
+    }
 }
