@@ -31,4 +31,8 @@ public class EmprestimoLivro {
     public void setLivro(Livro livro) {
         this.livro = livro;
     }
+
+    public void setStatusEntrega(StatusEntrega statusEntrega) {
+        this.statusEntrega = statusEntrega;
+    }
 }

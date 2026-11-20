@@ -1,10 +1,8 @@
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.EmprestimoCadastroDTO;
-import com.example.bibliotecaapi.model.Emprestimo;
-import com.example.bibliotecaapi.model.EmprestimoLivro;
-import com.example.bibliotecaapi.model.Livro;
-import com.example.bibliotecaapi.model.Usuario;
+import com.example.bibliotecaapi.model.*;
+import com.example.bibliotecaapi.repository.EmprestimoLivroRepository;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
@@ -19,13 +17,19 @@ import java.util.Map;
 
 @Service
 public class EmprestimoService {
+    private final EmprestimoLivroRepository emprestimoLivroRepository;
     private final EmprestimoRepository emprestimoRepository;
     private final UsuarioRepository usuarioRepository;
     private final LivroRepository livroRepository;
-    public EmprestimoService(EmprestimoRepository emprestimoRepository, UsuarioRepository usuarioRepository,LivroRepository livroRepository){
+    public EmprestimoService(
+            EmprestimoRepository emprestimoRepository,
+            UsuarioRepository usuarioRepository,
+            LivroRepository livroRepository,
+            EmprestimoLivroRepository emprestimoLivroRepository){
         this.emprestimoRepository = emprestimoRepository;
         this.usuarioRepository = usuarioRepository;
         this.livroRepository = livroRepository;
+        this.emprestimoLivroRepository = emprestimoLivroRepository;
     }
 
     public Usuario buscarUsuario(Long usuarioId){
@@ -72,12 +76,18 @@ public class EmprestimoService {
         Emprestimo emprestimoSalvo = emprestimoRepository.save(emprestimo);
 
         for(Long livroId : dados.getLivrosIds()){
-            livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
+            Livro livro = livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Livro não encontrado"
             ));
 
             EmprestimoLivro emprestimoLivro = new EmprestimoLivro();
+
+            emprestimoLivro.setEmprestimo(emprestimoSalvo);
+            emprestimoLivro.setLivro(livro);
+            emprestimoLivro.setStatusEntrega(StatusEntrega.PENDENTE);
+
+            emprestimoLivroRepository.save(emprestimoLivro);
         }
     }
 }
