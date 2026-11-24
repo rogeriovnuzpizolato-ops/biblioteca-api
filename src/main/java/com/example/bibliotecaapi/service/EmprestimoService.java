@@ -51,17 +51,21 @@ public class EmprestimoService {
             quantidades.put(livroId, quantidadeAtual +1);
         }
 
-        for(Long livroId : dados.getLivrosIds()){
+        for(Map.Entry<Long, Integer> entrada : quantidades.entrySet()){
+            Long livroId = entrada.getKey();
+            int quantidadeSolicitada = entrada.getValue();
+
             Livro livro = livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Livro não encontrado"
             ));
 
-            int quantidadeSolicitada = quantidades.get(livroId);
-
             if(livro.getQuantidadeEstoque() < quantidadeSolicitada){
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"Livro sem estoque disponivel");
             }
+
+            livro.setQuantidadeEstoque(livro.getQuantidadeEstoque()-quantidadeSolicitada);
+
         }
 
         Emprestimo emprestimo = new Emprestimo();
