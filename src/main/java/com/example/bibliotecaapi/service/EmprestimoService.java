@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 @Service
 public class EmprestimoService {
@@ -44,7 +44,7 @@ public class EmprestimoService {
     @Transactional
     public void registrarEmprestimo(EmprestimoCadastroDTO dados){
         Usuario usuario = buscarUsuario(dados.getUsuarioId());
-        Map<Long, Integer> quantidades = new HashMap<>();
+        Map<Long, Integer> quantidades = new TreeMap<>();
 
         for(Long livroId : dados.getLivrosIds()){
             int quantidadeAtual = quantidades.getOrDefault(livroId,0);
@@ -55,7 +55,7 @@ public class EmprestimoService {
             Long livroId = entrada.getKey();
             int quantidadeSolicitada = entrada.getValue();
 
-            Livro livro = livroRepository.findById(livroId).orElseThrow(()-> new ResponseStatusException(
+            Livro livro = livroRepository.buscarPorIdComBloqueio(livroId).orElseThrow(()-> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Livro não encontrado"
             ));
