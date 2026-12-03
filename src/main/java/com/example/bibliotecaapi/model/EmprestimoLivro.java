@@ -35,4 +35,16 @@ public class EmprestimoLivro {
     public void setStatusEntrega(StatusEntrega statusEntrega) {
         this.statusEntrega = statusEntrega;
     }
+
+    public StatusEntrega getStatusEntrega() {
+        return statusEntrega;
+    }
+
+    public Livro getLivro() {
+        return livro;
+    }
+
+    public void setDataDevolucaoEfetiva(LocalDate dataDevolucaoEfetiva) {
+        this.dataDevolucaoEfetiva = dataDevolucaoEfetiva;
+    }
 }

@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.TreeMap;
 
+import static com.example.bibliotecaapi.model.StatusEntrega.DEVOLVIDO;
+
 @Service
 public class EmprestimoService {
     private final EmprestimoLivroRepository emprestimoLivroRepository;
@@ -93,5 +95,29 @@ public class EmprestimoService {
 
             emprestimoLivroRepository.save(emprestimoLivro);
         }
+    }
+
+    @Transactional
+    public void registrarDevolucao(Long emprestimoLivroId){
+        EmprestimoLivro emprestimoLivro = emprestimoLivroRepository.buscarPorIdComBloqueio(emprestimoLivroId).orElseThrow(
+                () -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Item de emprestimo não encontrado"
+        ));
+
+        if (emprestimoLivro.getStatusEntrega() == DEVOLVIDO){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Item de emprestimo já devolvido");
+        }
+
+        Long livroId = emprestimoLivro.getLivro().getId();
+
+        Livro livro = livroRepository.buscarPorIdComBloqueio(livroId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livro não encontrado"
+        ));
+
+        emprestimoLivro.setStatusEntrega(DEVOLVIDO);
+        emprestimoLivro.setDataDevolucaoEfetiva(LocalDate.now());
+        livro.setQuantidadeEstoque(livro.getQuantidadeEstoque() + 1);
     }
 }
