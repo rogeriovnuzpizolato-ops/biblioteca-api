@@ -1,7 +1,16 @@
 package com.example.bibliotecaapi.repository;
 
 import com.example.bibliotecaapi.model.EmprestimoLivro;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 
 public interface EmprestimoLivroRepository extends JpaRepository<EmprestimoLivro, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT el FROM Livro el WHERE el.id = :id")
+    Optional<EmprestimoLivro> buscarPorIdComBloqueio(@Param("id")Long id);
 }
