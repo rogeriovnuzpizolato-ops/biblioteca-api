@@ -15,7 +15,7 @@ public class EmprestimoLivro {
     @JoinColumn(name = "emprestimo_id", nullable = false)
     private Emprestimo emprestimo;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "livro_id", nullable = false)
     private Livro livro;
 
