@@ -6,10 +6,12 @@ import com.example.bibliotecaapi.repository.EmprestimoLivroRepository;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
+import jakarta.persistence.LockModeType;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -23,15 +25,18 @@ public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
     private final UsuarioRepository usuarioRepository;
     private final LivroRepository livroRepository;
+    private final EntityManager entityManager;
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
             UsuarioRepository usuarioRepository,
             LivroRepository livroRepository,
-            EmprestimoLivroRepository emprestimoLivroRepository){
+            EmprestimoLivroRepository emprestimoLivroRepository,
+            EntityManager entityManager){
         this.emprestimoRepository = emprestimoRepository;
         this.usuarioRepository = usuarioRepository;
         this.livroRepository = livroRepository;
         this.emprestimoLivroRepository = emprestimoLivroRepository;
+        this.entityManager = entityManager;
     }
 
     public Usuario buscarUsuario(Long usuarioId){
@@ -115,6 +120,8 @@ public class EmprestimoService {
                 HttpStatus.NOT_FOUND,
                 "Livro não encontrado"
         ));
+
+        entityManager.refresh(livro, LockModeType.PESSIMISTIC_WRITE);
 
         emprestimoLivro.setStatusEntrega(DEVOLVIDO);
         emprestimoLivro.setDataDevolucaoEfetiva(LocalDate.now());
