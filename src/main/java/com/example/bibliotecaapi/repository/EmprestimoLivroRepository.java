@@ -11,6 +11,6 @@ import java.util.Optional;
 
 public interface EmprestimoLivroRepository extends JpaRepository<EmprestimoLivro, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT el FROM Livro el WHERE el.id = :id")
+    @Query("SELECT el FROM EmprestimoLivro el WHERE el.id = :id")
     Optional<EmprestimoLivro> buscarPorIdComBloqueio(@Param("id")Long id);
 }
