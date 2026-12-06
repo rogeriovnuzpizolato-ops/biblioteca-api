@@ -10,6 +10,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.persistence.EntityManager;
 
@@ -102,7 +103,7 @@ public class EmprestimoService {
         }
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void registrarDevolucao(Long emprestimoLivroId){
         EmprestimoLivro emprestimoLivro = emprestimoLivroRepository.buscarPorIdComBloqueio(emprestimoLivroId).orElseThrow(
                 () -> new ResponseStatusException(
