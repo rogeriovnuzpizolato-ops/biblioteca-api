@@ -15,10 +15,12 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 import static com.example.bibliotecaapi.model.StatusEntrega.DEVOLVIDO;
+import static com.example.bibliotecaapi.model.StatusEntrega.PENDENTE;
 
 @Service
 public class EmprestimoService {
@@ -97,7 +99,7 @@ public class EmprestimoService {
 
             emprestimoLivro.setEmprestimo(emprestimoSalvo);
             emprestimoLivro.setLivro(livro);
-            emprestimoLivro.setStatusEntrega(StatusEntrega.PENDENTE);
+            emprestimoLivro.setStatusEntrega(PENDENTE);
 
             emprestimoLivroRepository.save(emprestimoLivro);
         }
@@ -127,5 +129,48 @@ public class EmprestimoService {
         emprestimoLivro.setStatusEntrega(DEVOLVIDO);
         emprestimoLivro.setDataDevolucaoEfetiva(LocalDate.now());
         livro.setQuantidadeEstoque(livro.getQuantidadeEstoque() + 1);
+    }
+
+    @Transactional(readOnly = true)
+    public StatusEmprestimo calcularStatusEmprestimo(Long emprestimoId){
+        Emprestimo emprestimo = emprestimoRepository.findById(emprestimoId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Emprestimo não encontrado"
+        ));
+        List<EmprestimoLivro> exemplares = emprestimoLivroRepository.findByEmprestimoId(emprestimoId);
+
+        if (exemplares.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Emprestimo sem exemplares cadastrados"
+            );
+        }
+
+        boolean possuiPendentes = false;
+        boolean possuiAtraso = false;
+
+        for (EmprestimoLivro exemplar : exemplares ){
+            if (exemplar.getStatusEntrega() == StatusEntrega.PENDENTE){
+                possuiPendentes = true;
+            }
+
+            if (exemplar.getStatusEntrega() == DEVOLVIDO && exemplar.getDataDevolucaoEfetiva().isAfter(emprestimo.getDataDevolucao())){
+                possuiAtraso = true;
+            }
+        }
+
+        if (possuiPendentes){
+          if ( LocalDate.now().isAfter(emprestimo.getDataDevolucao())){
+              return StatusEmprestimo.EM_ATRASO;
+          }else{
+              return StatusEmprestimo.EM_DIA;
+          }
+        }
+
+        if (!possuiAtraso){
+            return StatusEmprestimo.CONCLUIDO;
+        }else{
+            return StatusEmprestimo.CONCLUIDO_COM_ATRASO;
+        }
+
     }
 }

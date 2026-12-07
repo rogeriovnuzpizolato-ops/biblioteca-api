@@ -47,4 +47,8 @@ public class EmprestimoLivro {
     public void setDataDevolucaoEfetiva(LocalDate dataDevolucaoEfetiva) {
         this.dataDevolucaoEfetiva = dataDevolucaoEfetiva;
     }
+
+    public LocalDate getDataDevolucaoEfetiva() {
+        return dataDevolucaoEfetiva;
+    }
 }
