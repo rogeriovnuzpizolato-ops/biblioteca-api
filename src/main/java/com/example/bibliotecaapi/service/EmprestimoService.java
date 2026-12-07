@@ -149,6 +149,25 @@ public class EmprestimoService {
         boolean possuiAtraso = false;
 
         for (EmprestimoLivro exemplar : exemplares ){
+
+            if (exemplar.getStatusEntrega() == null){
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Exenplar sem Status definido"
+                );
+            }
+
+            if (exemplar.getStatusEntrega() == PENDENTE && exemplar.getDataDevolucaoEfetiva() != null){
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Exemplar pendente com data de devolucao efetiva preenchida"
+                );
+            }
+
+            if (exemplar.getStatusEntrega() == DEVOLVIDO && exemplar.getDataDevolucaoEfetiva() == null){
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Exemplar devolvido sem data de devolucao efetiva"
+                );
+            }
+
             if (exemplar.getStatusEntrega() == StatusEntrega.PENDENTE){
                 possuiPendentes = true;
             }
