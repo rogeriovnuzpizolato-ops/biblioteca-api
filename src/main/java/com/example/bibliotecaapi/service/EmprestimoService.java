@@ -1,6 +1,8 @@
 package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.EmprestimoCadastroDTO;
+import com.example.bibliotecaapi.dto.EmprestimoLivroRespostaDTO;
+import com.example.bibliotecaapi.dto.EmprestimoRespostaDTO;
 import com.example.bibliotecaapi.model.*;
 import com.example.bibliotecaapi.repository.EmprestimoLivroRepository;
 import com.example.bibliotecaapi.repository.EmprestimoRepository;
@@ -15,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -191,5 +194,20 @@ public class EmprestimoService {
             return StatusEmprestimo.CONCLUIDO_COM_ATRASO;
         }
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmprestimoRespostaDTO> listarEmprestimosPorUsuario (Long usuarioId){
+        List<Emprestimo> emprestimos = emprestimoRepository.findByUsuarioId(usuarioId);
+
+        List<EmprestimoRespostaDTO> resposta = new ArrayList<>();
+        for(Emprestimo emprestimo : emprestimos){
+            StatusEmprestimo status = calcularStatusEmprestimo(emprestimo.getId());
+            resposta.add(new EmprestimoRespostaDTO(
+                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, new ArrayList<>()
+            ));
+        }
+
+        return resposta;
     }
 }

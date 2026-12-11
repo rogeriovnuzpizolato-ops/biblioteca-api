@@ -38,4 +38,16 @@ public class Emprestimo {
     public LocalDate getDataDevolucao() {
         return dataDevolucao;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDate getDataEmprestimo() {
+        return dataEmprestimo;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
 }
