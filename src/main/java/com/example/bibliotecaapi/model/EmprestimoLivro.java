@@ -55,4 +55,8 @@ public class EmprestimoLivro {
     public Long getId() {
         return id;
     }
+
+    public Emprestimo getEmprestimo() {
+        return emprestimo;
+    }
 }

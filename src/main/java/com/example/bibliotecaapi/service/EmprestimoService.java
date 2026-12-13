@@ -17,10 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
 import static com.example.bibliotecaapi.model.StatusEntrega.DEVOLVIDO;
 import static com.example.bibliotecaapi.model.StatusEntrega.PENDENTE;
@@ -200,11 +197,43 @@ public class EmprestimoService {
     public List<EmprestimoRespostaDTO> listarEmprestimosPorUsuario (Long usuarioId){
         List<Emprestimo> emprestimos = emprestimoRepository.findByUsuarioId(usuarioId);
 
+        if (emprestimos.isEmpty()){
+            return new ArrayList<>();
+        }
+
+        List<Long> ids = new ArrayList<>();
+        for(Emprestimo emprestimo : emprestimos){
+            ids.add(emprestimo.getId());
+        }
+
+        List<EmprestimoLivro>todosExemplares =emprestimoLivroRepository.findByEmprestimoIdIn(ids);
+
+        Map<Long, List<EmprestimoLivro>> exemplaresPorEmprestimo = new HashMap<>();
+        for (EmprestimoLivro exemplar : todosExemplares ){
+            exemplaresPorEmprestimo
+                    .computeIfAbsent(exemplar.getEmprestimo().getId(), k -> new ArrayList<>())
+                    .add(exemplar);
+        }
+
         List<EmprestimoRespostaDTO> resposta = new ArrayList<>();
         for(Emprestimo emprestimo : emprestimos){
             StatusEmprestimo status = calcularStatusEmprestimo(emprestimo.getId());
+
+            List<EmprestimoLivro> exemplares = exemplaresPorEmprestimo.getOrDefault(emprestimo.getId(),new ArrayList<>());
+
+            List<EmprestimoLivroRespostaDTO> exemplaresDTO = new ArrayList<>();
+            for (EmprestimoLivro exemplar : exemplares ){
+                exemplaresDTO.add(new EmprestimoLivroRespostaDTO(
+                        exemplar.getId(),
+                        exemplar.getLivro().getId(),
+                        exemplar.getLivro().getTitulo(),
+                        exemplar.getStatusEntrega(),
+                        exemplar.getDataDevolucaoEfetiva()
+                ));
+            }
+
             resposta.add(new EmprestimoRespostaDTO(
-                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, new ArrayList<>()
+                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, exemplaresDTO
             ));
         }
 
