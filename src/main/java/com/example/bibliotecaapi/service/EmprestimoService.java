@@ -219,6 +219,11 @@ public class EmprestimoService {
         for(Emprestimo emprestimo : emprestimos){
             StatusEmprestimo status = calcularStatusEmprestimo(emprestimo.getId());
 
+            LocalDate hoje = LocalDate.now();
+            boolean alertaVencimento = (status == StatusEmprestimo.EM_DIA) &&
+                    !hoje.isBefore(emprestimo.getDataDevolucao().minusDays(2)) &&
+                    !hoje.isAfter(emprestimo.getDataDevolucao());
+
             List<EmprestimoLivro> exemplares = exemplaresPorEmprestimo.getOrDefault(emprestimo.getId(),new ArrayList<>());
 
             List<EmprestimoLivroRespostaDTO> exemplaresDTO = new ArrayList<>();
@@ -233,7 +238,7 @@ public class EmprestimoService {
             }
 
             resposta.add(new EmprestimoRespostaDTO(
-                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, exemplaresDTO
+                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, alertaVencimento, exemplaresDTO
             ));
         }
 
