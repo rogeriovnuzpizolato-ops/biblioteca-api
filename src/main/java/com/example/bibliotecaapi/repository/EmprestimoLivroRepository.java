@@ -17,4 +17,6 @@ public interface EmprestimoLivroRepository extends JpaRepository<EmprestimoLivro
 
     List<EmprestimoLivro> findByEmprestimoId(Long emprestimoId);
 
+    List<EmprestimoLivro> findByEmprestimoIdIn(List<Long> emprestimoIds);
+
 }

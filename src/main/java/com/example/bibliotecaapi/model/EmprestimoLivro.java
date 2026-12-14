@@ -51,4 +51,12 @@ public class EmprestimoLivro {
     public LocalDate getDataDevolucaoEfetiva() {
         return dataDevolucaoEfetiva;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Emprestimo getEmprestimo() {
+        return emprestimo;
+    }
 }
