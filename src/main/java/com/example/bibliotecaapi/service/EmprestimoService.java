@@ -180,7 +180,9 @@ public class EmprestimoService {
         if (possuiPendentes){
           if ( LocalDate.now().isAfter(emprestimo.getDataDevolucao())){
               return StatusEmprestimo.EM_ATRASO;
-          }else{
+          }else if (LocalDate.now().isEqual(emprestimo.getDataDevolucao().minusDays(2))){
+              return StatusEmprestimo.PROXIMO_DO_VENCIMENTO;
+          }else {
               return StatusEmprestimo.EM_DIA;
           }
         }
