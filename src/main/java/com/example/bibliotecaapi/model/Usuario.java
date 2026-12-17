@@ -32,6 +32,9 @@ public class Usuario {
 
     private String senha;
 
+    @Enumerated(EnumType.STRING)
+    private Perfil perfil = Perfil.USER;
+
 //    construtor vazio
 public Usuario(){
 
@@ -87,7 +90,15 @@ public Usuario(){
         return telefones;
     }
 
-//    metodo adicionarTelefone
+    public Perfil getPerfil() {
+        return perfil;
+    }
+
+    public void setPerfil(Perfil perfil) {
+        this.perfil = perfil;
+    }
+
+    //    metodo adicionarTelefone
 
     public void adicionarTelefone(Telefone telefone){
     telefones.add(telefone);
