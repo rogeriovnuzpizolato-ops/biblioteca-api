@@ -22,8 +22,8 @@ public class LivroController {
     }
 
     @PostMapping
-    public ResponseEntity<Livro> cadastrar(@RequestBody @Valid LivroCadastroDTO dados){
-        Livro livro = livroService.cadastrar(dados);
+    public ResponseEntity<Livro> cadastrar(@RequestBody @Valid LivroCadastroDTO dados, @RequestHeader("X-User-Id") Long usuarioId){
+        Livro livro = livroService.cadastrar(dados, usuarioId);
         return ResponseEntity.status(HttpStatus.CREATED).body(livro);
     }
 

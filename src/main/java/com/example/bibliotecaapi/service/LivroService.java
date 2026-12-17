@@ -2,7 +2,10 @@ package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
 import com.example.bibliotecaapi.model.Livro;
+import com.example.bibliotecaapi.model.Perfil;
+import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.LivroRepository;
+import com.example.bibliotecaapi.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,9 +18,11 @@ import java.util.List;
 @Service
 public class LivroService {
     private final LivroRepository livroRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public LivroService(LivroRepository livroRepository){
+    public LivroService(LivroRepository livroRepository, UsuarioRepository usuarioRepository){
         this.livroRepository = livroRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
 
@@ -61,7 +66,19 @@ public class LivroService {
         livroRepository.deleteById(id);
     }
 
-    public Livro cadastrar(LivroCadastroDTO dados){
+    public Livro cadastrar(LivroCadastroDTO dados, Long usuarioId){
+        //buscar usuario que esta tentando cadastrar livro
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+
+        //validar se é admnistrador
+        if (usuario.getPerfil() != Perfil.ADMIN){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINSTRADORES podem cadastrar livros");
+        }
+
+        //valida o ISBN
         if(livroRepository.existsByIsbn(dados.getIsbn())){
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -69,6 +86,7 @@ public class LivroService {
             );
         }
 
+        //cadastra o livro
         Livro livro = new Livro();
 
         livro.setAutor(dados.getAutor());
