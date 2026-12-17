@@ -8,14 +8,17 @@ import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.exception.CredencialInvalidaException;
 import com.example.bibliotecaapi.exception.RegraDeNegocioException;
 import com.example.bibliotecaapi.model.Endereco;
+import com.example.bibliotecaapi.model.Perfil;
 import com.example.bibliotecaapi.model.Telefone;
 import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EnderecoRepository;
 import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Set;
@@ -155,5 +158,15 @@ public class UsuarioService {
         resposta.setNome(usuario.getNome());
 
         return resposta;
+    }
+
+    @Transactional
+    public void definirPerfil(Long usuarioId, Perfil perfil){
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+        usuario.setPerfil(perfil);
+        usuarioRepository.save(usuario);
     }
 }
