@@ -161,11 +161,20 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void definirPerfil(Long usuarioId, Perfil perfil){
+    public void definirPerfil(Long usuarioId, Perfil perfil, Long currentUsuarId){
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Usuario não encontrado"
         ));
+
+        Usuario currentUser = usuarioRepository.findById(currentUsuarId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+
+        if (currentUser.getPerfil() != Perfil.ADMIN){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem alterar perfis");
+        }
         usuario.setPerfil(perfil);
         usuarioRepository.save(usuario);
     }

@@ -40,15 +40,22 @@ public class LivroController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Livro> atualizar(@PathVariable Long id, @RequestBody @Valid LivroCadastroDTO dados){
-        Livro livro = livroService.atualizar(id, dados);
+    public ResponseEntity<Livro> atualizar(
+            @PathVariable Long id,
+            @RequestBody @Valid LivroCadastroDTO dados,
+            @RequestHeader("X-User-Id") Long usuarioId
+    ){
+        Livro livro = livroService.atualizar(id, dados, usuarioId);
         return ResponseEntity.status(HttpStatus.OK).body(livro);
     }
 
     // DELETE /livros/1 -> remove um livro
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id) {
-        livroService.deletar(id);
+    public ResponseEntity<Void> deletar(
+            @PathVariable Long id,
+            @RequestHeader("X-User-Id") Long usuarioId
+    ) {
+        livroService.deletar(id, usuarioId);
         return  ResponseEntity.noContent().build();
     }
 }

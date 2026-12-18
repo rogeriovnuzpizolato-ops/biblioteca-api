@@ -38,8 +38,12 @@ public class UsuarioController {
     }
 
     @PostMapping("/{id}/perfil")
-    public ResponseEntity<Void> atualizarPerfil(@PathVariable Long id, @RequestBody Perfil novoPerfil){
-        usuarioService.definirPerfil(id, novoPerfil);
+    public ResponseEntity<Void> atualizarPerfil(
+            @PathVariable Long id,
+            @RequestBody Perfil novoPerfil,
+            @RequestHeader("X-User-Id") Long currentUserId
+            ){
+        usuarioService.definirPerfil(id, novoPerfil, currentUserId);
         return ResponseEntity.noContent().build();
     }
 }

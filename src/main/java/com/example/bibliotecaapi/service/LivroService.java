@@ -38,7 +38,16 @@ public class LivroService {
         ));
     }
 
-    public Livro atualizar(Long id, LivroCadastroDTO dados){
+    public Livro atualizar(Long id, LivroCadastroDTO dados, Long usuarioId){
+
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario nao encontrado"
+        ));
+
+        if (usuario.getPerfil() != Perfil.ADMIN){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem atualizar livros");
+        }
 
         Livro livro = buscarPorId(id);
 
@@ -61,7 +70,16 @@ public class LivroService {
     }
 
     // Deletar um livro
-    public void deletar(Long id) {
+    public void deletar(Long id, Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario nao encontrado"
+        ));
+
+        if (usuario.getPerfil() != Perfil.ADMIN){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem excluir livros");
+        }
+
         buscarPorId(id);
         livroRepository.deleteById(id);
     }
