@@ -26,6 +26,9 @@ public class Livro {
     @Column(nullable = false)
     private Integer quantidadeEstoque;
 
+    @Column(nullable = false)
+    private boolean ativo = true;
+
     public Livro(){
 
     }
@@ -72,5 +75,13 @@ public class Livro {
 
     public Long getId() {
         return id;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
     }
 }
