@@ -38,7 +38,7 @@ public class LivroService {
 
     // Listar todos os livros
     public List<Livro> listarTodos() {
-        return livroRepository.findAll();
+        return livroRepository.findByAtivoTrue();
     }
 
     // Buscar um livro por ID
@@ -100,7 +100,7 @@ public class LivroService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possivel excluir o livro, existem exemplares pendendentes");
         }
 
-        livroRepository.deleteById(id);
+        livro.setAtivo(false);
     }
 
     public Livro cadastrar(LivroCadastroDTO dados, Long usuarioId){

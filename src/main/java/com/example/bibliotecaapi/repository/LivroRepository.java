@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface LivroRepository extends JpaRepository<Livro,Long>{
@@ -15,4 +16,6 @@ public interface LivroRepository extends JpaRepository<Livro,Long>{
     Optional<Livro> buscarPorIdComBloqueio(@Param("id") Long id);
 
     boolean existsByIsbn(String isbn);
+
+    List<Livro>findByAtivoTrue();
 }
