@@ -3,14 +3,18 @@ package com.example.bibliotecaapi.service;
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.model.Perfil;
+import com.example.bibliotecaapi.model.StatusEntrega;
 import com.example.bibliotecaapi.model.Usuario;
+import com.example.bibliotecaapi.repository.EmprestimoLivroRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.example.bibliotecaapi.exception.LivroNaoEncontradoException;
 import com.example.bibliotecaapi.exception.RegraDeNegocioException;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -19,10 +23,16 @@ import java.util.List;
 public class LivroService {
     private final LivroRepository livroRepository;
     private final UsuarioRepository usuarioRepository;
+    private final EmprestimoLivroRepository emprestimoLivroRepository;
 
-    public LivroService(LivroRepository livroRepository, UsuarioRepository usuarioRepository){
+    public LivroService(
+            LivroRepository livroRepository,
+            UsuarioRepository usuarioRepository,
+            EmprestimoLivroRepository emprestimoLivroRepository
+    ){
         this.livroRepository = livroRepository;
         this.usuarioRepository = usuarioRepository;
+        this.emprestimoLivroRepository = emprestimoLivroRepository;
     }
 
 
@@ -70,6 +80,7 @@ public class LivroService {
     }
 
     // Deletar um livro
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deletar(Long id, Long usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -80,7 +91,15 @@ public class LivroService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem excluir livros");
         }
 
-        buscarPorId(id);
+        Livro livro = livroRepository.buscarPorIdComBloqueio(id).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livro nao encontrado"
+        ));
+
+        if (emprestimoLivroRepository.existsByLivroIdAndStatusEntrega(livro.getId(), StatusEntrega.PENDENTE)){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possivel excluir o livro, existem exemplares pendendentes");
+        }
+
         livroRepository.deleteById(id);
     }
 
