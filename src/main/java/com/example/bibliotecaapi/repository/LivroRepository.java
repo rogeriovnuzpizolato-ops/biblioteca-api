@@ -18,4 +18,6 @@ public interface LivroRepository extends JpaRepository<Livro,Long>{
     boolean existsByIsbn(String isbn);
 
     List<Livro>findByAtivoTrue();
+
+    Optional<Livro>findByIdAndAtivoTrue(Long id);
 }

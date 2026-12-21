@@ -43,7 +43,7 @@ public class LivroService {
 
     // Buscar um livro por ID
     public Livro buscarPorId(Long id) {
-        return livroRepository.findById(id).orElseThrow(()-> new LivroNaoEncontradoException(
+        return livroRepository.findByIdAndAtivoTrue(id).orElseThrow(()-> new LivroNaoEncontradoException(
                 "Livro não encontrado com o ID: " +  id
         ));
     }
