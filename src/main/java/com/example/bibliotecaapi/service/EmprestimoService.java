@@ -70,6 +70,10 @@ public class EmprestimoService {
                     "Livro não encontrado"
             ));
 
+            if (!livro.isAtivo()){
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"Esse livro se encontra desativado");
+            }
+
             if(livro.getQuantidadeEstoque() < quantidadeSolicitada){
                 throw new ResponseStatusException(HttpStatus.CONFLICT,"Livro sem estoque disponivel");
             }
