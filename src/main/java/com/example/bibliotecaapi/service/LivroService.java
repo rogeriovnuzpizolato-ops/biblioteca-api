@@ -48,6 +48,7 @@ public class LivroService {
         ));
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Livro atualizar(Long id, LivroCadastroDTO dados, Long usuarioId){
 
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
@@ -59,7 +60,14 @@ public class LivroService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem atualizar livros");
         }
 
-        Livro livro = buscarPorId(id);
+        Livro livro = livroRepository.buscarPorIdComBloqueio(id).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livro não encontrado"
+        ));
+
+        if (!livro.isAtivo()){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Esse livro se encontra desativado");
+        }
 
         if(!livro.getIsbn().equals(dados.getIsbn()) && livroRepository.existsByIsbn(dados.getIsbn())){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN já cadastrado");
@@ -70,7 +78,7 @@ public class LivroService {
         livro.setIsbn(dados.getIsbn());
         livro.setQuantidadeEstoque(dados.getQuantidadeEstoque());
 
-        return livroRepository.save(livro);
+        return livro;
 
     }
 
