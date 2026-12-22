@@ -1,5 +1,6 @@
 package com.example.bibliotecaapi.service;
 
+import com.example.bibliotecaapi.dto.LivroAtualizacaoDTO;
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.model.Perfil;
@@ -49,7 +50,7 @@ public class LivroService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Livro atualizar(Long id, LivroCadastroDTO dados, Long usuarioId){
+    public Livro atualizar(Long id, LivroAtualizacaoDTO dados, Long usuarioId){
 
         Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -76,7 +77,6 @@ public class LivroService {
         livro.setTitulo(dados.getTitulo());
         livro.setAnoLancamento(dados.getAnoLancamento());
         livro.setIsbn(dados.getIsbn());
-        livro.setQuantidadeEstoque(dados.getQuantidadeEstoque());
 
         return livro;
 

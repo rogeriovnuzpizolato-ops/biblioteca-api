@@ -1,5 +1,6 @@
 package com.example.bibliotecaapi.controller;
 
+import com.example.bibliotecaapi.dto.LivroAtualizacaoDTO;
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.service.LivroService;
@@ -42,7 +43,7 @@ public class LivroController {
     @PutMapping("/{id}")
     public ResponseEntity<Livro> atualizar(
             @PathVariable Long id,
-            @RequestBody @Valid LivroCadastroDTO dados,
+            @RequestBody @Valid LivroAtualizacaoDTO dados,
             @RequestHeader("X-User-Id") Long usuarioId
     ){
         Livro livro = livroService.atualizar(id, dados, usuarioId);
