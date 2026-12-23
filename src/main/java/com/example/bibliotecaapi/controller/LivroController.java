@@ -2,9 +2,11 @@ package com.example.bibliotecaapi.controller;
 
 import com.example.bibliotecaapi.dto.LivroAtualizacaoDTO;
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
+import com.example.bibliotecaapi.dto.LivroEstoqueDTO;
 import com.example.bibliotecaapi.model.Livro;
 import com.example.bibliotecaapi.service.LivroService;
 import jakarta.validation.Valid;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -59,4 +61,15 @@ public class LivroController {
         livroService.deletar(id, usuarioId);
         return  ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/estoque")
+    public ResponseEntity<Livro> movimentarEstoque (
+            @PathVariable Long id,
+            @RequestBody @Valid LivroEstoqueDTO dados,
+            @RequestHeader("X-User-Id") Long usuarioId
+    ){
+        Livro livro = livroService.movimentarEstoque(id, dados, usuarioId);
+        return ResponseEntity.ok(livro);
+    }
+
 }
