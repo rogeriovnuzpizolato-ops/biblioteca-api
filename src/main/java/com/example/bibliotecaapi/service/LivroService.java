@@ -2,10 +2,8 @@ package com.example.bibliotecaapi.service;
 
 import com.example.bibliotecaapi.dto.LivroAtualizacaoDTO;
 import com.example.bibliotecaapi.dto.LivroCadastroDTO;
-import com.example.bibliotecaapi.model.Livro;
-import com.example.bibliotecaapi.model.Perfil;
-import com.example.bibliotecaapi.model.StatusEntrega;
-import com.example.bibliotecaapi.model.Usuario;
+import com.example.bibliotecaapi.dto.LivroEstoqueDTO;
+import com.example.bibliotecaapi.model.*;
 import com.example.bibliotecaapi.repository.EmprestimoLivroRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
@@ -58,7 +56,10 @@ public class LivroService {
         ));
 
         if (usuario.getPerfil() != Perfil.ADMIN){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem atualizar livros");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Acesso negado: Apenas ADMINISTRADORES podem atualizar livros"
+            );
         }
 
         Livro livro = livroRepository.buscarPorIdComBloqueio(id).orElseThrow(()-> new ResponseStatusException(
@@ -67,11 +68,17 @@ public class LivroService {
         ));
 
         if (!livro.isAtivo()){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Esse livro se encontra desativado");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Esse livro se encontra desativado"
+            );
         }
 
         if(!livro.getIsbn().equals(dados.getIsbn()) && livroRepository.existsByIsbn(dados.getIsbn())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN já cadastrado");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "ISBN já cadastrado"
+            );
         }
         livro.setAutor(dados.getAutor());
         livro.setTitulo(dados.getTitulo());
@@ -96,7 +103,10 @@ public class LivroService {
         ));
 
         if (usuario.getPerfil() != Perfil.ADMIN){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem excluir livros");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Acesso negado: Apenas ADMINISTRADORES podem excluir livros"
+            );
         }
 
         Livro livro = livroRepository.buscarPorIdComBloqueio(id).orElseThrow(()-> new ResponseStatusException(
@@ -105,7 +115,9 @@ public class LivroService {
         ));
 
         if (emprestimoLivroRepository.existsByLivroIdAndStatusEntrega(livro.getId(), StatusEntrega.PENDENTE)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possivel excluir o livro, existem exemplares pendendentes");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possivel excluir o livro, existem exemplares pendendentes");
         }
 
         livro.setAtivo(false);
@@ -120,7 +132,10 @@ public class LivroService {
 
         //validar se é admnistrador
         if (usuario.getPerfil() != Perfil.ADMIN){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINSTRADORES podem cadastrar livros");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Acesso negado: Apenas ADMINSTRADORES podem cadastrar livros"
+            );
         }
 
         //valida o ISBN
@@ -145,6 +160,69 @@ public class LivroService {
         livro.setQuantidadeEstoque(dados.getQuantidadeEstoque());
 
         return livroRepository.save(livro);
+    }
+
+    //movimentar estoque
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Livro movimentarEstoque(Long id, LivroEstoqueDTO dados, Long usuarioId){
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario nao encontrado"
+        ));
+
+        if (usuario.getPerfil() != Perfil.ADMIN){
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Acesso negado: Apenas ADMINISTRADORES podem atualizar livros"
+            );
+        }
+
+        Livro livro = livroRepository.buscarPorIdComBloqueio(id).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Livro nao encontrado"
+        ));
+
+        if (!livro.isAtivo()){
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O livro se encontra desativado"
+            );
+        }
+
+        int estoqueAtual = livro.getQuantidadeEstoque();
+        int quantidade = dados.getQuantidade();
+        TipoMovimentacaoEstoque tipo = dados.getTipo();
+        long novoEstoque;
+
+        if (tipo == TipoMovimentacaoEstoque.ENTRADA){
+            novoEstoque = (long) estoqueAtual + quantidade;
+        } else if (tipo == TipoMovimentacaoEstoque.SAIDA){
+            if (estoqueAtual < quantidade) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Estoque insuficiente para realizar a saída.");
+            }
+
+            novoEstoque = (long) estoqueAtual - quantidade;
+        } else {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Tipo de movimentação invalida"
+                );
+        }
+
+
+        if(novoEstoque > Integer.MAX_VALUE){
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O valor excede o permitido"
+            );
+        }
+
+        livro.setQuantidadeEstoque((int) novoEstoque);
+
+        return livro;
+
     }
 
 }
