@@ -9,6 +9,7 @@ import com.example.bibliotecaapi.repository.EmprestimoRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import jakarta.persistence.LockModeType;
+import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -151,6 +152,8 @@ public class EmprestimoService {
 
         boolean possuiPendentes = false;
         boolean possuiAtraso = false;
+        LocalDate hoje = LocalDate.now();
+        LocalDate dataVencimento = emprestimo.getDataDevolucao();
 
         for (EmprestimoLivro exemplar : exemplares ){
 
@@ -182,9 +185,9 @@ public class EmprestimoService {
         }
 
         if (possuiPendentes){
-          if ( LocalDate.now().isAfter(emprestimo.getDataDevolucao())){
+          if ( hoje.isAfter(dataVencimento)){
               return StatusEmprestimo.EM_ATRASO;
-          }else if (LocalDate.now().isEqual(emprestimo.getDataDevolucao().minusDays(2))){
+          }else if (!hoje.isBefore(dataVencimento.minusDays(2))){
               return StatusEmprestimo.PROXIMO_DO_VENCIMENTO;
           }else {
               return StatusEmprestimo.EM_DIA;
