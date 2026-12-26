@@ -10,4 +10,5 @@ public interface UsuarioRepository extends JpaRepository< Usuario, Long>{
     Optional<Usuario> findByEmail(String email);
     List<Usuario> findAllByOrderNomeAsc();
     List<Usuario> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
+    List<Usuario> findAllByOrderByNomeAsc();
 }
