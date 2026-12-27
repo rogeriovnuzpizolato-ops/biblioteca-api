@@ -9,7 +9,6 @@ import com.example.bibliotecaapi.repository.EmprestimoRepository;
 import com.example.bibliotecaapi.repository.LivroRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
 import jakarta.persistence.LockModeType;
-import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -144,6 +143,59 @@ public class EmprestimoService {
         ));
         List<EmprestimoLivro> exemplares = emprestimoLivroRepository.findByEmprestimoId(emprestimoId);
 
+        return calcularStatus(emprestimo, exemplares);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmprestimoRespostaDTO> listarEmprestimosPorUsuario (Long usuarioId){
+        List<Emprestimo> emprestimos = emprestimoRepository.findByUsuarioId(usuarioId);
+
+        if (emprestimos.isEmpty()){
+            return new ArrayList<>();
+        }
+
+        List<Long> ids = new ArrayList<>();
+        for(Emprestimo emprestimo : emprestimos){
+            ids.add(emprestimo.getId());
+        }
+
+        List<EmprestimoLivro>todosExemplares =emprestimoLivroRepository.findByEmprestimoIdIn(ids);
+
+        Map<Long, List<EmprestimoLivro>> exemplaresPorEmprestimo = new HashMap<>();
+        for (EmprestimoLivro exemplar : todosExemplares ){
+            exemplaresPorEmprestimo
+                    .computeIfAbsent(exemplar.getEmprestimo().getId(), k -> new ArrayList<>())
+                    .add(exemplar);
+        }
+
+        List<EmprestimoRespostaDTO> resposta = new ArrayList<>();
+        for(Emprestimo emprestimo : emprestimos){
+            List<EmprestimoLivro> exemplares = exemplaresPorEmprestimo.getOrDefault(emprestimo.getId(),new ArrayList<>());
+            StatusEmprestimo status = calcularStatus(emprestimo, exemplares);
+
+            List<EmprestimoLivroRespostaDTO> exemplaresDTO = new ArrayList<>();
+            for (EmprestimoLivro exemplar : exemplares ){
+                exemplaresDTO.add(new EmprestimoLivroRespostaDTO(
+                        exemplar.getId(),
+                        exemplar.getLivro().getId(),
+                        exemplar.getLivro().getTitulo(),
+                        exemplar.getStatusEntrega(),
+                        exemplar.getDataDevolucaoEfetiva()
+                ));
+            }
+
+            resposta.add(new EmprestimoRespostaDTO(
+                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, exemplaresDTO
+            ));
+        }
+
+        return resposta;
+    }
+
+    private StatusEmprestimo calcularStatus(
+            Emprestimo emprestimo,
+            List<EmprestimoLivro> exemplares
+    ){
         if (exemplares.isEmpty()){
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Emprestimo sem exemplares cadastrados"
@@ -185,13 +237,13 @@ public class EmprestimoService {
         }
 
         if (possuiPendentes){
-          if ( hoje.isAfter(dataVencimento)){
-              return StatusEmprestimo.EM_ATRASO;
-          }else if (!hoje.isBefore(dataVencimento.minusDays(2))){
-              return StatusEmprestimo.PROXIMO_DO_VENCIMENTO;
-          }else {
-              return StatusEmprestimo.EM_DIA;
-          }
+            if ( hoje.isAfter(dataVencimento)){
+                return StatusEmprestimo.EM_ATRASO;
+            }else if (!hoje.isBefore(dataVencimento.minusDays(2))){
+                return StatusEmprestimo.PROXIMO_DO_VENCIMENTO;
+            }else {
+                return StatusEmprestimo.EM_DIA;
+            }
         }
 
         if (!possuiAtraso){
@@ -200,52 +252,5 @@ public class EmprestimoService {
             return StatusEmprestimo.CONCLUIDO_COM_ATRASO;
         }
 
-    }
-
-    @Transactional(readOnly = true)
-    public List<EmprestimoRespostaDTO> listarEmprestimosPorUsuario (Long usuarioId){
-        List<Emprestimo> emprestimos = emprestimoRepository.findByUsuarioId(usuarioId);
-
-        if (emprestimos.isEmpty()){
-            return new ArrayList<>();
-        }
-
-        List<Long> ids = new ArrayList<>();
-        for(Emprestimo emprestimo : emprestimos){
-            ids.add(emprestimo.getId());
-        }
-
-        List<EmprestimoLivro>todosExemplares =emprestimoLivroRepository.findByEmprestimoIdIn(ids);
-
-        Map<Long, List<EmprestimoLivro>> exemplaresPorEmprestimo = new HashMap<>();
-        for (EmprestimoLivro exemplar : todosExemplares ){
-            exemplaresPorEmprestimo
-                    .computeIfAbsent(exemplar.getEmprestimo().getId(), k -> new ArrayList<>())
-                    .add(exemplar);
-        }
-
-        List<EmprestimoRespostaDTO> resposta = new ArrayList<>();
-        for(Emprestimo emprestimo : emprestimos){
-            StatusEmprestimo status = calcularStatusEmprestimo(emprestimo.getId());
-
-            List<EmprestimoLivro> exemplares = exemplaresPorEmprestimo.getOrDefault(emprestimo.getId(),new ArrayList<>());
-
-            List<EmprestimoLivroRespostaDTO> exemplaresDTO = new ArrayList<>();
-            for (EmprestimoLivro exemplar : exemplares ){
-                exemplaresDTO.add(new EmprestimoLivroRespostaDTO(
-                        exemplar.getId(),
-                        exemplar.getLivro().getId(),
-                        exemplar.getLivro().getTitulo(),
-                        exemplar.getStatusEntrega(),
-                        exemplar.getDataDevolucaoEfetiva()
-                ));
-            }
-
-            resposta.add(new EmprestimoRespostaDTO(
-                    emprestimo.getId(), emprestimo.getDataEmprestimo(), emprestimo.getDataDevolucao(), status, exemplaresDTO
-            ));
-        }
-
-        return resposta;
     }
 }
