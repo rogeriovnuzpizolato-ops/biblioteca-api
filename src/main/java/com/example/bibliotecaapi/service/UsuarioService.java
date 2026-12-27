@@ -1,10 +1,7 @@
 
 package com.example.bibliotecaapi.service;
 
-import com.example.bibliotecaapi.dto.LoginDTO;
-import com.example.bibliotecaapi.dto.TelefoneDTO;
-import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
-import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
+import com.example.bibliotecaapi.dto.*;
 import com.example.bibliotecaapi.exception.CredencialInvalidaException;
 import com.example.bibliotecaapi.exception.RegraDeNegocioException;
 import com.example.bibliotecaapi.model.Endereco;
@@ -14,7 +11,7 @@ import com.example.bibliotecaapi.model.Usuario;
 import com.example.bibliotecaapi.repository.EnderecoRepository;
 import com.example.bibliotecaapi.repository.TelefoneRepository;
 import com.example.bibliotecaapi.repository.UsuarioRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -177,5 +174,26 @@ public class UsuarioService {
         }
         usuario.setPerfil(perfil);
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioSelecaoDTO> listarParaSelecao (String nome, Long usuarioId){
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow(()-> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuario não encontrado"
+        ));
+
+        if (usuario.getPerfil() != Perfil.ADMIN ){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acesso negado: Apenas ADMINISTRADORES podem listar usuarios");
+        }
+
+        List<Usuario> usuarios;
+        if (nome == null || nome.isBlank()){
+            usuarios = usuarioRepository.findAllByOrderByNomeAsc();
+        }else{
+            usuarios = usuarioRepository.findByNomeContainingIgnoreCaseOrderByNomeAsc(nome.trim());
+        }
+
+        return usuarios.stream().map(UsuarioSelecaoDTO::new).collect(Collectors.toList());
     }
 }
