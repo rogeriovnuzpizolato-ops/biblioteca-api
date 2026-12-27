@@ -1,5 +1,6 @@
 package com.example.bibliotecaapi.controller;
 
+import com.example.bibliotecaapi.dto.UsuarioSelecaoDTO;
 import com.example.bibliotecaapi.model.Perfil;
 import com.example.bibliotecaapi.service.UsuarioService;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
@@ -10,6 +11,8 @@ import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -45,5 +48,14 @@ public class UsuarioController {
             ){
         usuarioService.definirPerfil(id, novoPerfil, currentUserId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/selecao")
+    public ResponseEntity<List<UsuarioSelecaoDTO>> listarParaSelecao(
+            @RequestParam(required = false) String nome,
+            @RequestHeader("X-User-Id") Long usuarioId
+    ){
+        List<UsuarioSelecaoDTO> usuarios = usuarioService.listarParaSelecao(nome, usuarioId);
+        return ResponseEntity.ok(usuarios);
     }
 }
