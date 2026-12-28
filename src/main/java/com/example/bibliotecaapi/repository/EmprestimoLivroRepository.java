@@ -3,6 +3,7 @@ package com.example.bibliotecaapi.repository;
 import com.example.bibliotecaapi.model.EmprestimoLivro;
 import com.example.bibliotecaapi.model.StatusEntrega;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +19,7 @@ public interface EmprestimoLivroRepository extends JpaRepository<EmprestimoLivro
 
     List<EmprestimoLivro> findByEmprestimoId(Long emprestimoId);
 
+    @EntityGraph(attributePaths = "livro")
     List<EmprestimoLivro> findByEmprestimoIdIn(List<Long> emprestimoIds);
 
     boolean existsByLivroIdAndStatusEntrega(Long livroId, StatusEntrega status);
