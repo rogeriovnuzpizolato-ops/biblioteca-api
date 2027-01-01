@@ -2,6 +2,7 @@ package com.example.bibliotecaapi.controller;
 
 import com.example.bibliotecaapi.dto.UsuarioSelecaoDTO;
 import com.example.bibliotecaapi.model.Perfil;
+import com.example.bibliotecaapi.security.UsuarioAutenticadoService;
 import com.example.bibliotecaapi.service.UsuarioService;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
@@ -20,9 +21,14 @@ import java.util.List;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final UsuarioAutenticadoService usuarioAutenticadoService;
 
-    public UsuarioController(UsuarioService usuarioService){
+    public UsuarioController(
+            UsuarioService usuarioService,
+            UsuarioAutenticadoService usuarioAutenticadoService
+    ){
         this.usuarioService = usuarioService;
+        this.usuarioAutenticadoService = usuarioAutenticadoService;
     }
 
     @PostMapping
