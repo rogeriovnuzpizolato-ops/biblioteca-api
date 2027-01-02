@@ -19,6 +19,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/livros").authenticated()
+                .requestMatchers(HttpMethod.GET, "/usuarios/selecao").hasRole("ADMIN")
                 .anyRequest().denyAll()
         );
 

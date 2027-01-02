@@ -7,10 +7,12 @@ import com.example.bibliotecaapi.service.UsuarioService;
 import com.example.bibliotecaapi.dto.UsuarioRespostaDTO;
 import com.example.bibliotecaapi.dto.UsuarioCadastroDTO;
 import com.example.bibliotecaapi.dto.LoginDTO;
+import org.springframework.security.core.userdetails.UserDetails;
 import jakarta.validation.Valid;
 import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -59,8 +61,9 @@ public class UsuarioController {
     @GetMapping("/selecao")
     public ResponseEntity<List<UsuarioSelecaoDTO>> listarParaSelecao(
             @RequestParam(required = false) String nome,
-            @RequestHeader("X-User-Id") Long usuarioId
+            @AuthenticationPrincipal UserDetails principal
     ){
+        Long usuarioId = usuarioAutenticadoService.obterId(principal);
         List<UsuarioSelecaoDTO> usuarios = usuarioService.listarParaSelecao(nome, usuarioId);
         return ResponseEntity.ok(usuarios);
     }
